@@ -1,0 +1,148 @@
+# TQQQ Trading Bot Configuration
+# Copy this file to config.yaml and customize
+
+# Trading Strategy Configuration
+strategy:
+  ticker: TQQQ
+  entry_drop_percent: 5.0        # Buy when price drops 5% below daily open
+  exit_profit_percent: 1.0       # Sell when price gains 1% from buy price
+  shares_per_trade: 100          # Number of shares to buy/sell per trade
+  max_positions: 5               # Maximum number of concurrent positions
+  allow_multiple_entries: true   # Allow multiple buy positions
+
+# Broker Configuration
+broker:
+  primary: paper                 # Options: robinhood, schwab, paper, alpaca
+
+  credentials:
+    # Robinhood (requires robin_stocks)
+    robinhood:
+      username: ""                # Your Robinhood username
+      password: ""                # IMPORTANT: Use environment variable ROBINHOOD_PASSWORD
+      mfa_code: ""                # Leave empty, will prompt if needed
+
+    # Charles Schwab (requires schwab-py and API approval)
+    schwab:
+      api_key: ""                 # Your Schwab API key
+      api_secret: ""              # IMPORTANT: Use environment variable SCHWAB_SECRET
+      redirect_uri: "https://localhost:8182"
+
+    # Alpaca (commission-free, easy API)
+    alpaca:
+      api_key: ""                 # Your Alpaca API key
+      api_secret: ""              # IMPORTANT: Use environment variable ALPACA_SECRET
+      base_url: "https://paper-api.alpaca.markets"  # Paper trading URL
+
+# Safety Controls
+safety:
+  paper_trading: true             # IMPORTANT: Set to false only when ready for live trading
+  max_daily_trades: 20            # Maximum number of trades per day
+  max_daily_loss: 1000.00         # Stop trading if daily loss exceeds this amount
+  max_position_value: 10000.00    # Maximum value per position
+  require_confirmation: false     # Require manual confirmation before each trade
+  circuit_breaker_enabled: true   # Enable automatic shutdown on errors
+  min_account_balance: 5000.00    # Minimum account balance required to trade
+
+# Market Hours (Eastern Time)
+market:
+  start_time: "09:30"             # Market open time (ET)
+  end_time: "16:00"               # Market close time (ET)
+  pre_market_monitoring: false    # Monitor prices before market open
+  after_hours_monitoring: false   # Monitor prices after market close
+  trading_days: [0, 1, 2, 3, 4]   # Monday=0, Friday=4
+  holidays_check: true            # Check for market holidays
+
+# Data Sources
+data:
+  primary_source: "alpaca"        # Options: alpaca, yahoo, polygon, iex
+  backup_source: "yahoo"          # Fallback if primary fails
+
+  # Yahoo Finance (free, no API key needed)
+  yahoo:
+    enabled: true
+
+  # Polygon.io (requires paid subscription)
+  polygon:
+    api_key: ""
+
+  # IEX Cloud
+  iex:
+    api_token: ""
+
+# Monitoring Configuration
+monitoring:
+  check_interval_seconds: 10      # How often to check price (seconds)
+  log_level: INFO                 # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_to_file: true
+  log_to_console: true
+  log_trades_to_csv: true
+  save_positions_to_json: true
+
+# Notifications
+notifications:
+  # Email notifications
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    smtp_username: ""
+    smtp_password: ""             # IMPORTANT: Use environment variable
+    recipients:
+      - "your_email@example.com"
+    notify_on_trade: true
+    notify_on_error: true
+    notify_daily_summary: true
+
+  # SMS notifications (using Twilio)
+  sms:
+    enabled: false
+    twilio_account_sid: ""
+    twilio_auth_token: ""         # IMPORTANT: Use environment variable
+    twilio_phone_number: ""
+    recipient_phone_number: ""
+    notify_on_trade: true
+    notify_on_error: true
+
+  # Webhook notifications (Slack, Discord, etc.)
+  webhook:
+    enabled: false
+    url: ""                       # Your webhook URL
+    notify_on_trade: true
+    notify_on_error: true
+
+# Advanced Settings
+advanced:
+  # Order execution
+  order_type: "market"            # market, limit
+  limit_order_offset_percent: 0.1 # For limit orders
+  order_timeout_seconds: 60
+
+  # Position management
+  track_unrealized_pnl: true
+  auto_close_eod: false           # Automatically close all positions at end of day
+
+  # Performance
+  async_enabled: true
+  max_workers: 4
+
+  # Database (optional, for advanced tracking)
+  database:
+    enabled: false
+    type: "sqlite"                # sqlite, postgresql
+    path: "data/trading.db"
+
+# Backtesting Configuration
+backtest:
+  start_date: "2024-01-01"
+  end_date: "2024-12-31"
+  initial_capital: 10000.00
+  commission_per_trade: 0.00      # Commission per trade
+  slippage_percent: 0.1           # Estimated slippage
+
+# Environment Variables (Reference)
+# Set these in your environment for security:
+# export ROBINHOOD_PASSWORD="your_password"
+# export SCHWAB_SECRET="your_secret"
+# export ALPACA_SECRET="your_secret"
+# export SMTP_PASSWORD="your_email_password"
+# export TWILIO_AUTH_TOKEN="your_token"
